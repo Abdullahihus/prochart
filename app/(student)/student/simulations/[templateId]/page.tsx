@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getAssessmentTemplateById } from "@/lib/actions/assessment-template";
-import { getSimulationTemplateById } from "@/lib/actions/simulation-template";
+import { getPublishedSimulationById } from "@/lib/actions/simulations";
 import { SIMULATION_LINKED_ASSESSMENTS } from "@/lib/simulations/constants";
 import { SimulationViewer } from "@/components/student/simulation-viewer";
 import type { SimulationAssessmentEntry } from "@/components/student/simulation-assessments-panel";
@@ -14,7 +14,7 @@ type Props = {
 
 export default async function StudentSimulationPage({ params }: Props) {
   const { templateId } = await params;
-  const template = await getSimulationTemplateById(templateId);
+  const template = await getPublishedSimulationById(templateId);
   if (!template) {
     return (
       <div className="space-y-4">
