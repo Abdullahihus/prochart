@@ -13,6 +13,10 @@ import {
 } from "@/components/ui/tabs";
 
 import { SimulationVitals } from "./simulation-tabs/vitals";
+import { SimulationOrders } from "./simulation-tabs/orders";
+import { SimulationProgressNotes } from "./simulation-tabs/progress-notes";
+import { SimulationDiagnostics } from "./simulation-tabs/diagnostics";
+import { SimulationMAR } from "./simulation-tabs/mar";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -263,11 +267,55 @@ export function SimulationEditor({
               />
             </TabsContent>
 
+            <TabsContent
+              value="orders"
+              className="rounded-lg border p-4"
+            >
+              <SimulationOrders
+                simulation={simulation}
+                onChange={setSimulation}
+              />
+            </TabsContent>
+
+            <TabsContent
+              value="progress-notes"
+              className="rounded-lg border p-4"
+            >
+              <SimulationProgressNotes
+                simulation={simulation}
+                onChange={setSimulation}
+              />
+            </TabsContent>
+
+            <TabsContent
+              value="diagnostics"
+              className="rounded-lg border p-4"
+            >
+              <SimulationDiagnostics
+                simulation={simulation}
+                onChange={setSimulation}
+              />
+            </TabsContent>
+
+            <TabsContent
+              value="mar"
+              className="rounded-lg border p-4"
+            >
+              <SimulationMAR
+                simulation={simulation}
+                onChange={setSimulation}
+              />
+            </TabsContent>
+
             {tabs
               .filter(
                 (tab) =>
                   tab.value !== "summary" &&
-                  tab.value !== "vitals",
+                  tab.value !== "vitals" &&
+                  tab.value !== "orders" &&
+                  tab.value !== "progress-notes" &&
+                  tab.value !== "diagnostics" &&
+                  tab.value !== "mar",
               )
               .map((tab) => (
                 <TabsContent

@@ -134,12 +134,13 @@ export type SimulationVitalsEntry = {
 // Orders
 // ---------------------------------------------------------------------------
 
-/** Matches the chart Orders layout: Date | Time | Order. */
+export type SimulationOrderCategory = "Nursing" | "Lab/Diagnostic" | "Medication" | "Oxygen Therapy" | "Consults" | "Other";
+
 export type SimulationOrder = {
   id: string;
+  category: SimulationOrderCategory;
   date?: string;
   time?: string;
-  /** Full order text shown in the Order column; may be multiline with bullets. */
   order: string;
 };
 
@@ -147,57 +148,30 @@ export type SimulationOrder = {
 // MAR (Medication Administration Record)
 // ---------------------------------------------------------------------------
 
-/** Matches the chart MAR layout: Order | Sch. Time | Dose. */
+export type SimulationMARTimeBlock = {
+  id: string;
+  time: string; // e.g. "0800", "1230"
+  status: string; // e.g. "Given 10 mg", "Due", "Not Given"
+};
+
 export type SimulationMAREntry = {
   id: string;
-  /** Full medication order text shown in the Order column. */
-  order: string;
-  /**
-   * Scheduled time or administration status shown in Sch. Time
-   * (e.g. "0800", "Given 4 hours ago", "Held").
-   */
-  scheduledTime?: string;
-  /** Dose documentation column; often blank until administered. */
-  dose?: string;
+  order: string; 
+  routine: "Scheduled" | "PRN" | "Continuous"; 
+  timeline: SimulationMARTimeBlock[]; 
 };
 
 // ---------------------------------------------------------------------------
 // Labs & Diagnostics
 // ---------------------------------------------------------------------------
 
-export type SimulationLabResult = {
-  id: string;
-  name: string;
-  value?: string;
-  unit?: string;
-  referenceRange?: string;
-  flag?: "H" | "L" | "critical";
-};
+export type SimulationDiagnosticCategory = "Lab" | "Procedure" | "Imaging";
 
-export type SimulationLabPanel = {
+export type SimulationDiagnostic = {
   id: string;
-  name: string;
-  orderedAt?: string;
-  resultedAt?: string;
-  /** Optional screenshot of the lab panel (e.g. from source simulation materials). */
-  imageUrl?: string;
-  results: SimulationLabResult[];
-};
-
-// ---------------------------------------------------------------------------
-// Imaging
-// ---------------------------------------------------------------------------
-
-export type SimulationImagingResult = {
-  id: string;
-  /** e.g. "Chest X-Ray", "CT Angiography" */
-  modality: string;
-  title?: string;
-  findings?: string;
-  impression?: string;
-  imageUrl?: string;
-  orderedAt?: string;
-  reportedAt?: string;
+  category: SimulationDiagnosticCategory;
+  title: string;
+  content: string; // Free text / rich text placeholder
 };
 
 // ---------------------------------------------------------------------------
@@ -219,11 +193,11 @@ export type SimulationECGResult = {
 
 export type SimulationProgressNote = {
   id: string;
-  noteType?: string;
-  author?: string;
-  authorRole?: string;
-  occurredAt?: string;
-  content?: string;
+  noteType?: string; // e.g. Admitting H&P, Nursing note
+  provider?: string; // e.g. Cardiology, Neurology
+  author?: string; // The specific user/person
+  occurredAt?: string; // Timestamp
+  content?: string; // The actual text
 };
 
 // ---------------------------------------------------------------------------
@@ -308,8 +282,7 @@ export type SimulationTemplate = {
   vitals?: SimulationVitalsEntry[];
   orders?: SimulationOrder[];
   mar?: SimulationMAREntry[];
-  labPanels?: SimulationLabPanel[];
-  imagingResults?: SimulationImagingResult[];
+  diagnostics?: SimulationDiagnostic[];
   ecgResults?: SimulationECGResult[];
   progressNotes?: SimulationProgressNote[];
   /** Ordered list of scenario states; the first entry is the initial state. */
@@ -384,9 +357,8 @@ export function tryNormalizeSimulationTemplate(
 
   if (Array.isArray(raw.orders)) template.orders = raw.orders as SimulationOrder[];
   if (Array.isArray(raw.mar)) template.mar = raw.mar as SimulationMAREntry[];
-  if (Array.isArray(raw.labPanels)) template.labPanels = raw.labPanels as SimulationLabPanel[];
-  if (Array.isArray(raw.imagingResults))
-    template.imagingResults = raw.imagingResults as SimulationImagingResult[];
+  if (Array.isArray(raw.diagnostics)) 
+    template.diagnostics = raw.diagnostics as SimulationDiagnostic[];
   if (Array.isArray(raw.ecgResults))
     template.ecgResults = raw.ecgResults as SimulationECGResult[];
   if (Array.isArray(raw.progressNotes))
