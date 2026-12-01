@@ -111,3 +111,42 @@ export async function deleteSimulation(id: string) {
 
   revalidatePath("/instructor/simulations");
 }
+
+/** Retrieves published simulations for the student library. */
+export async function getPublishedSimulations() {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("simulations")
+    .select("id, title, description")
+    .eq("status", "published")
+    .order("title", { ascending: true });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data;
+}
+
+/** Retrieves a published simulation for a student. */
+export async function getPublishedSimulationById(id: string) {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("simulations")
+    .select("simulation_data")
+    .eq("id", id)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  if (!data) {
+    return null;
+  }
+
+  return normalizeSimulationTemplate(data.simulation_data);
+}
