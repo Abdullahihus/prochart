@@ -83,9 +83,9 @@ export async function saveSimulation(
   }
 
   revalidatePath("/instructor/simulations");
-  revalidatePath(
-    `/instructor/simulations/${updatedSimulation.id}`,
-  );
+  revalidatePath(`/instructor/simulations/${updatedSimulation.id}`);
+  revalidatePath("/student/simulations");
+  revalidatePath(`/student/simulations/${updatedSimulation.id}`);
 
   return updatedSimulation;
 }
@@ -110,6 +110,8 @@ export async function deleteSimulation(id: string) {
   }
 
   revalidatePath("/instructor/simulations");
+  revalidatePath("/student/simulations");
+  revalidatePath(`/student/simulations/${id}`);
 }
 
 /** Retrieves published simulations for the student library. */

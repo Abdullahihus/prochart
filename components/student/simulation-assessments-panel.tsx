@@ -3,12 +3,14 @@
 import { useEffect, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AssessmentRunner } from "@/components/student/assessment-runner";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   buildSimulationTabHref,
   parseAssessmentTab,
 } from "@/lib/simulations/tab-params";
 import type { AssessmentTemplate } from "@/lib/types/assessment-template";
+import type { SimulationAssessmentEntry as BaselineAssessmentEntry } from "@/lib/types/simulation-template";
 
 export type SimulationAssessmentEntry = {
   templateId: string;
@@ -19,36 +21,43 @@ export type SimulationAssessmentEntry = {
 type Props = {
   simulationTemplateId: string;
   assessments: SimulationAssessmentEntry[];
+  baselineAssessments?: BaselineAssessmentEntry[];
 };
+
+const BASELINE_TAB_ID = "__baseline__";
 
 export function SimulationAssessmentsPanel({
   simulationTemplateId,
   assessments,
+  baselineAssessments = [],
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const storageScope = useMemo(
-    () =>
-      ({
-        kind: "simulation" as const,
-        simulationTemplateId,
-      }),
+    () => ({
+      kind: "simulation" as const,
+      simulationTemplateId,
+    }),
     [simulationTemplateId],
   );
 
-  const allowedIds = assessments.map((a) => a.templateId);
+  const hasBaseline = baselineAssessments.length > 0;
+  const allowedIds = [
+    ...assessments.map((a) => a.templateId),
+    ...(hasBaseline ? [BASELINE_TAB_ID] : []),
+  ];
 
   const assessmentParam = searchParams.get("assessment");
   const chartTab = searchParams.get("tab");
   const assessmentTab =
-    assessments.length > 0
+    allowedIds.length > 0
       ? parseAssessmentTab(assessmentParam, allowedIds)
       : "";
 
   useEffect(() => {
-    if (assessments.length === 0) return;
+    if (allowedIds.length === 0) return;
     if (chartTab !== "assessments") return;
     if (assessmentParam === assessmentTab) return;
     router.replace(
@@ -61,13 +70,13 @@ export function SimulationAssessmentsPanel({
   }, [
     assessmentParam,
     assessmentTab,
-    assessments.length,
+    allowedIds.length,
     chartTab,
     pathname,
     router,
   ]);
 
-  if (assessments.length === 0) {
+  if (allowedIds.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">
         No assessments are available for this simulation.
@@ -99,7 +108,13 @@ export function SimulationAssessmentsPanel({
             {a.title}
           </TabsTrigger>
         ))}
+        {hasBaseline ? (
+          <TabsTrigger value={BASELINE_TAB_ID} className="flex-none">
+            Prior / Baseline Assessments
+          </TabsTrigger>
+        ) : null}
       </TabsList>
+
       {assessments.map((a) => (
         <TabsContent
           key={a.templateId}
@@ -114,6 +129,48 @@ export function SimulationAssessmentsPanel({
           />
         </TabsContent>
       ))}
+
+      {hasBaseline ? (
+        <TabsContent
+          value={BASELINE_TAB_ID}
+          className="mt-0 min-h-0 flex-1 overflow-y-auto pr-1"
+        >
+          <div className="space-y-4">
+            {baselineAssessments.map((entry) => {
+              const timestamp = [entry.date, entry.time]
+                .filter(Boolean)
+                .join(" ");
+              return (
+                <article
+                  key={entry.id}
+                  className="space-y-2 border-b border-border pb-4 last:border-0"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-medium">{entry.system}</p>
+                    <Badge
+                      variant={
+                        entry.status === "Exception"
+                          ? "destructive"
+                          : "secondary"
+                      }
+                    >
+                      {entry.status}
+                    </Badge>
+                    {timestamp ? (
+                      <span className="text-muted-foreground text-xs">
+                        {timestamp}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="text-sm whitespace-pre-wrap">
+                    {entry.findings || "—"}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </TabsContent>
+      ) : null}
     </Tabs>
   );
 }

@@ -35,7 +35,11 @@ export default async function StudentSimulationPage({ params }: Props) {
     );
   }
 
-  const linked = SIMULATION_LINKED_ASSESSMENTS[templateId] ?? [];
+  const linked =
+    template.linkedAssessments !== undefined
+      ? template.linkedAssessments
+      : (SIMULATION_LINKED_ASSESSMENTS[templateId] ?? []);
+
   const assessments: SimulationAssessmentEntry[] = [];
   for (const link of linked) {
     const assessmentTemplate = await getAssessmentTemplateById(link.templateId);

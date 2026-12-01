@@ -32,6 +32,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DiagnosticsPanel } from "@/components/student/diagnostics-panel";
 import { HistoryAndPhysicalPanel } from "@/components/student/history-and-physical-panel";
+import { IoPanel } from "@/components/student/io-panel";
+import { LdaPanel } from "@/components/student/lda-panel";
 import { MarPanel } from "@/components/student/mar-panel";
 import { OrdersPanel } from "@/components/student/orders-panel";
 import { PatientSummary } from "@/components/student/patient-summary";
@@ -41,6 +43,7 @@ import {
   type SimulationAssessmentEntry,
 } from "@/components/student/simulation-assessments-panel";
 import { VitalsPanel } from "@/components/student/vitals-panel";
+import { WoundsPanel } from "@/components/student/wounds-panel";
 
 const CHART_TAB_TRIGGERS: ReadonlyArray<{ value: ChartTab; label: string }> = [
   { value: "summary", label: "Summary" },
@@ -51,6 +54,9 @@ const CHART_TAB_TRIGGERS: ReadonlyArray<{ value: ChartTab; label: string }> = [
   { value: "notes", label: "Progress Notes" },
   { value: "hp", label: "H&P" },
   { value: "assessments", label: "Assessments" },
+  { value: "lda", label: "LDA" },
+  { value: "wounds", label: "Wounds" },
+  { value: "io", label: "I/O" },
 ];
 
 type Props = {
@@ -307,6 +313,15 @@ export function SimulationViewer({
             <TabsContent value="hp">
               <HistoryAndPhysicalPanel hp={template.historyAndPhysical} />
             </TabsContent>
+            <TabsContent value="lda">
+              <LdaPanel ldas={template.ldas} />
+            </TabsContent>
+            <TabsContent value="wounds">
+              <WoundsPanel wounds={template.wounds} />
+            </TabsContent>
+            <TabsContent value="io">
+              <IoPanel io={template.io} />
+            </TabsContent>
           </div>
           <TabsContent
             value="assessments"
@@ -315,6 +330,7 @@ export function SimulationViewer({
             <SimulationAssessmentsPanel
               simulationTemplateId={template.id}
               assessments={assessments}
+              baselineAssessments={template.assessments}
             />
           </TabsContent>
         </div>

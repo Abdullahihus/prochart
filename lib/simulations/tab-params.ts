@@ -7,6 +7,9 @@ export const CHART_TAB_VALUES = [
   "notes",
   "hp",
   "assessments",
+  "lda",
+  "wounds",
+  "io",
 ] as const;
 
 export type ChartTab = (typeof CHART_TAB_VALUES)[number];

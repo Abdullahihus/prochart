@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import type { SimulationTemplate, SimulationProgressNote } from "@/lib/types/simulation-template";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
