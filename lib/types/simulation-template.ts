@@ -272,54 +272,23 @@ export type SimulationAssessmentEntry = {
 };
 
 // ---------------------------------------------------------------------------
-// LDA (Lines, Drains, Airways)
+// LDA (Lines, Drains, and Access)
 // ---------------------------------------------------------------------------
-
-export type SimulationLDACategory = "Line" | "Drain" | "Airway";
-
-export type SimulationLDAStatus = "Active" | "Removed";
 
 export type SimulationLDAEntry = {
   id: string;
-  category: SimulationLDACategory;
-  deviceType: string;
-  site: string;
-  sizeGauge?: string;
-  insertionDate?: string;
-  insertionTime?: string;
-  status: SimulationLDAStatus;
-  removalDate?: string;
-  assessmentNotes?: string;
+  /** Free-text LDA description (e.g. "Peripheral IV 04/21/26 Right Arm"). */
+  description: string;
 };
 
 // ---------------------------------------------------------------------------
 // Wounds
 // ---------------------------------------------------------------------------
 
-export type SimulationWoundType =
-  | "Pressure Injury"
-  | "Surgical"
-  | "Traumatic"
-  | "Venous/Arterial"
-  | "Diabetic"
-  | "Skin Tear"
-  | "Other";
-
 export type SimulationWoundEntry = {
   id: string;
-  woundType: SimulationWoundType;
-  location: string;
-  stage?: string;
-  onsetDate?: string;
-  lengthCm?: string;
-  widthCm?: string;
-  depthCm?: string;
-  woundBed?: string;
-  exudateAmount?: string;
-  exudateType?: string;
-  periwound?: string;
-  dressing?: string;
-  notes?: string;
+  /** Free-text wound description. */
+  description: string;
 };
 
 // ---------------------------------------------------------------------------
@@ -330,16 +299,13 @@ export type SimulationIOEntry = {
   id: string;
   date?: string;
   time: string;
-  oralIntakeMl?: string;
-  ivIntakeMl?: string;
-  tubeFeedingMl?: string;
-  otherIntakeMl?: string;
-  urineOutputMl?: string;
-  emesisMl?: string;
-  stoolMl?: string;
-  drainOutputMl?: string;
-  otherOutputMl?: string;
-  notes?: string;
+  iv?: string;
+  po?: string;
+  feedingTube?: string;
+  urine?: string;
+  emesis?: string;
+  bowelMovement?: string;
+  drains?: string;
 };
 
 // ---------------------------------------------------------------------------

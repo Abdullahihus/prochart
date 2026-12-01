@@ -13,40 +13,37 @@ type IOProps = {
   onChange: (simulation: SimulationTemplate) => void;
 };
 
-type NumericIOField = Exclude<keyof SimulationIOEntry, "id" | "date" | "time" | "notes">;
+type IOField = Exclude<keyof SimulationIOEntry, "id" | "date" | "time">;
 
-const INTAKE_ROWS: { field: NumericIOField; label: string }[] = [
-  { field: "oralIntakeMl", label: "Oral / PO (mL)" },
-  { field: "ivIntakeMl", label: "IV Fluids / Meds (mL)" },
-  { field: "tubeFeedingMl", label: "Tube Feeding (mL)" },
-  { field: "otherIntakeMl", label: "Other Intake (mL)" },
+const INTAKE_ROWS: { field: IOField; label: string; placeholder: string }[] = [
+  { field: "iv", label: "IV", placeholder: "e.g. 500ml, normal saline" },
+  { field: "po", label: "PO", placeholder: "e.g. 240ml water" },
+  {
+    field: "feedingTube",
+    label: "Feeding Tube",
+    placeholder: "e.g. 150ml formula",
+  },
 ];
 
-const OUTPUT_ROWS: { field: NumericIOField; label: string }[] = [
-  { field: "urineOutputMl", label: "Urine (mL)" },
-  { field: "emesisMl", label: "Emesis (mL)" },
-  { field: "stoolMl", label: "Stool / Liquid (mL)" },
-  { field: "drainOutputMl", label: "Drain / Wound (mL)" },
-  { field: "otherOutputMl", label: "Other Output (mL)" },
+const OUTPUT_ROWS: { field: IOField; label: string; placeholder: string }[] = [
+  { field: "urine", label: "Urine", placeholder: "e.g. 300ml, clear yellow" },
+  { field: "emesis", label: "Emesis", placeholder: "e.g. 100ml" },
+  {
+    field: "bowelMovement",
+    label: "Bowel Movement",
+    placeholder: "e.g. 1 formed stool",
+  },
+  {
+    field: "drains",
+    label: "Drains",
+    placeholder: "e.g. 50ml, serosanguineous",
+  },
 ];
-
-function parseMl(value?: string): number {
-  if (!value) return 0;
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
-}
-
-function sumFields(entry: SimulationIOEntry, fields: NumericIOField[]): number {
-  return fields.reduce((sum, field) => sum + parseMl(entry[field]), 0);
-}
-
-function formatNet(value: number): string {
-  if (value > 0) return `+${value} mL`;
-  return `${value} mL`;
-}
 
 export function SimulationIO({ simulation, onChange }: IOProps) {
-  const [showDates, setShowDates] = useState(false);
+  const [showDates, setShowDates] = useState(() =>
+  (simulation.io ?? []).some((entry) => Boolean(entry.date)),
+);
   const entries = simulation.io ?? [];
 
   function updateEntries(next: SimulationIOEntry[]) {
@@ -59,7 +56,7 @@ export function SimulationIO({ simulation, onChange }: IOProps) {
       {
         id: crypto.randomUUID(),
         date: "",
-        time: "08:00",
+        time: "06:00",
       },
     ]);
   }
@@ -80,26 +77,14 @@ export function SimulationIO({ simulation, onChange }: IOProps) {
     updateEntries(entries.filter((entry) => entry.id !== id));
   }
 
-  const intakeFields = INTAKE_ROWS.map((r) => r.field);
-  const outputFields = OUTPUT_ROWS.map((r) => r.field);
-
-  const grandIntake = entries.reduce(
-    (sum, entry) => sum + sumFields(entry, intakeFields),
-    0,
-  );
-  const grandOutput = entries.reduce(
-    (sum, entry) => sum + sumFields(entry, outputFields),
-    0,
-  );
-  const grandNet = grandIntake - grandOutput;
-
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Intake &amp; Output (I/O)</h2>
           <p className="text-sm text-muted-foreground">
-            Record timed fluid intake and output volumes in mL.
+            Record timed intake and output entries. Each cell accepts free text
+            (e.g. &ldquo;500ml, normal saline&rdquo;).
           </p>
         </div>
 
@@ -114,24 +99,24 @@ export function SimulationIO({ simulation, onChange }: IOProps) {
           </label>
 
           <Button type="button" onClick={addRecording}>
-            + Add Recording
+            + Add Time
           </Button>
         </div>
       </div>
 
       {entries.length === 0 ? (
         <p className="py-8 text-center text-muted-foreground">
-          No I/O recorded. Click Add Recording to begin.
+          No I/O recorded. Click Add Time to begin.
         </p>
       ) : (
         <div className="overflow-x-auto rounded-lg border">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="bg-muted/50">
-                <th className="min-w-48 border p-3 text-left">Category</th>
+                <th className="min-w-44 border p-3 text-left">Category</th>
 
                 {entries.map((entry) => (
-                  <th key={entry.id} className="min-w-40 border p-2">
+                  <th key={entry.id} className="min-w-52 border p-2">
                     <div className="space-y-2">
                       {showDates && (
                         <Input
@@ -165,189 +150,75 @@ export function SimulationIO({ simulation, onChange }: IOProps) {
                     </div>
                   </th>
                 ))}
-
-                <th className="min-w-28 border p-3 text-right">Total</th>
               </tr>
             </thead>
 
             <tbody>
-              {/* Intake Section */}
               <tr className="bg-muted/60">
                 <th
-                  colSpan={entries.length + 2}
+                  colSpan={entries.length + 1}
                   className="border px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                 >
                   Intake
                 </th>
               </tr>
 
-              {INTAKE_ROWS.map((row) => {
-                const rowTotal = entries.reduce(
-                  (sum, entry) => sum + parseMl(entry[row.field]),
-                  0,
-                );
-                return (
-                  <tr key={row.field}>
-                    <th
-                      scope="row"
-                      className="border bg-muted/30 p-3 text-left font-medium"
-                    >
-                      {row.label}
-                    </th>
-                    {entries.map((entry) => (
-                      <td key={entry.id} className="border p-2">
-                        <Input
-                          type="number"
-                          min={0}
-                          placeholder="0"
-                          aria-label={`${row.label} at ${entry.time}`}
-                          value={entry[row.field] ?? ""}
-                          onChange={(e) =>
-                            updateRecording(
-                              entry.id,
-                              row.field,
-                              e.target.value,
-                            )
-                          }
-                        />
-                      </td>
-                    ))}
-                    <td className="border bg-muted/20 p-3 text-right font-medium tabular-nums">
-                      {rowTotal} mL
-                    </td>
-                  </tr>
-                );
-              })}
-
-              <tr className="bg-muted/40 font-semibold">
-                <th scope="row" className="border p-3 text-left">
-                  Total Intake
-                </th>
-                {entries.map((entry) => (
-                  <td
-                    key={entry.id}
-                    className="border p-3 text-right tabular-nums"
+              {INTAKE_ROWS.map((row) => (
+                <tr key={row.field}>
+                  <th
+                    scope="row"
+                    className="border bg-muted/30 p-3 text-left font-medium"
                   >
-                    {sumFields(entry, intakeFields)} mL
-                  </td>
-                ))}
-                <td className="border p-3 text-right tabular-nums">
-                  {grandIntake} mL
-                </td>
-              </tr>
+                    {row.label}
+                  </th>
+                  {entries.map((entry) => (
+                    <td key={entry.id} className="border p-2">
+                      <Input
+                        type="text"
+                        placeholder={row.placeholder}
+                        aria-label={`${row.label} at ${entry.time}`}
+                        value={entry[row.field] ?? ""}
+                        onChange={(e) =>
+                          updateRecording(entry.id, row.field, e.target.value)
+                        }
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
 
-              {/* Output Section */}
               <tr className="bg-muted/60">
                 <th
-                  colSpan={entries.length + 2}
+                  colSpan={entries.length + 1}
                   className="border px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                 >
                   Output
                 </th>
               </tr>
 
-              {OUTPUT_ROWS.map((row) => {
-                const rowTotal = entries.reduce(
-                  (sum, entry) => sum + parseMl(entry[row.field]),
-                  0,
-                );
-                return (
-                  <tr key={row.field}>
-                    <th
-                      scope="row"
-                      className="border bg-muted/30 p-3 text-left font-medium"
-                    >
-                      {row.label}
-                    </th>
-                    {entries.map((entry) => (
-                      <td key={entry.id} className="border p-2">
-                        <Input
-                          type="number"
-                          min={0}
-                          placeholder="0"
-                          aria-label={`${row.label} at ${entry.time}`}
-                          value={entry[row.field] ?? ""}
-                          onChange={(e) =>
-                            updateRecording(
-                              entry.id,
-                              row.field,
-                              e.target.value,
-                            )
-                          }
-                        />
-                      </td>
-                    ))}
-                    <td className="border bg-muted/20 p-3 text-right font-medium tabular-nums">
-                      {rowTotal} mL
-                    </td>
-                  </tr>
-                );
-              })}
-
-              <tr className="bg-muted/40 font-semibold">
-                <th scope="row" className="border p-3 text-left">
-                  Total Output
-                </th>
-                {entries.map((entry) => (
-                  <td
-                    key={entry.id}
-                    className="border p-3 text-right tabular-nums"
+              {OUTPUT_ROWS.map((row) => (
+                <tr key={row.field}>
+                  <th
+                    scope="row"
+                    className="border bg-muted/30 p-3 text-left font-medium"
                   >
-                    {sumFields(entry, outputFields)} mL
-                  </td>
-                ))}
-                <td className="border p-3 text-right tabular-nums">
-                  {grandOutput} mL
-                </td>
-              </tr>
-
-              {/* Net Balance */}
-              <tr className="bg-muted/60 font-semibold">
-                <th scope="row" className="border p-3 text-left">
-                  Net Balance
-                </th>
-                {entries.map((entry) => {
-                  const net =
-                    sumFields(entry, intakeFields) -
-                    sumFields(entry, outputFields);
-                  return (
-                    <td
-                      key={entry.id}
-                      className="border p-3 text-right tabular-nums"
-                    >
-                      {formatNet(net)}
+                    {row.label}
+                  </th>
+                  {entries.map((entry) => (
+                    <td key={entry.id} className="border p-2">
+                      <Input
+                        type="text"
+                        placeholder={row.placeholder}
+                        aria-label={`${row.label} at ${entry.time}`}
+                        value={entry[row.field] ?? ""}
+                        onChange={(e) =>
+                          updateRecording(entry.id, row.field, e.target.value)
+                        }
+                      />
                     </td>
-                  );
-                })}
-                <td className="border p-3 text-right tabular-nums">
-                  {formatNet(grandNet)}
-                </td>
-              </tr>
-
-              {/* Notes */}
-              <tr>
-                <th
-                  scope="row"
-                  className="border bg-muted/30 p-3 text-left font-medium"
-                >
-                  Notes
-                </th>
-                {entries.map((entry) => (
-                  <td key={entry.id} className="border p-2">
-                    <Input
-                      placeholder="e.g. Dark amber urine"
-                      aria-label={`I/O notes at ${entry.time}`}
-                      value={entry.notes ?? ""}
-                      onChange={(e) =>
-                        updateRecording(entry.id, "notes", e.target.value)
-                      }
-                    />
-                  </td>
-                ))}
-                <td className="border bg-muted/20 p-3 text-right text-muted-foreground">
-                  —
-                </td>
-              </tr>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
